@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pentadic Capital Algebra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --ink: #1a1814;
+    --ink-muted: #5c5750;
+    --ink-faint: #9e9891;
+    --paper: #f7f4ef;
+    --paper-warm: #f0ece3;
+    --rule: #d4cfc6;
+    --amber: #b5700a;
+    --amber-pale: #fdf3e0;
+    --teal: #0a6b5e;
+    --coral: #9c3a22;
+    --purple: #4a3d8f;
+    --mono: 'JetBrains Mono', monospace;
+    --serif: 'EB Garamond', Georgia, serif;
+    --lh: 1.75;
+    --col: 680px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e8e4dc;
+      --ink-muted: #a09890;
+      --ink-faint: #6a6560;
+      --paper: #141210;
+      --paper-warm: #1c1915;
+      --rule: #2e2b27;
+      --amber: #d4920e;
+      --amber-pale: #1e1508;
+      --teal: #2db8a5;
+      --coral: #d4684a;
+      --purple: #8b7ee0;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; background: var(--paper); color: var(--ink); }
+  body {
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: var(--lh);
+    max-width: var(--col);
+    margin: 0 auto;
+    padding: 5rem 2rem 8rem;
+  }
+
+  /* ─── Typography ─── */
+  h1 {
+    font-size: 2.2rem;
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 0.4rem;
+  }
+  h2 {
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    font-family: var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-top: 3.5rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  h2::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--rule);
+  }
+  p { margin-bottom: 1.2rem; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ─── Ornament / header ─── */
+  .ornament {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.2em;
+    margin-bottom: 2.5rem;
+  }
+  .divider {
+    border: none;
+    border-top: 0.5px solid var(--rule);
+    margin: 2.5rem 0;
+  }
+
+  /* ─── Math blocks ─── */
+  .math-block {
+    background: var(--paper-warm);
+    border-left: 2.5px solid var(--amber);
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    font-size: 1.05rem;
+  }
+  .math-block.purple { border-color: var(--purple); }
+  .math-block.teal   { border-color: var(--teal); }
+  .math-block.coral  { border-color: var(--coral); }
+
+  /* ─── The pentad display ─── */
+  .pentad {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 1.75rem 0;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+  .pentad-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 90px;
+    cursor: pointer;
+    position: relative;
+  }
+  .pentad-node .label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    margin-bottom: 0.35rem;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .pentad-node .symbol {
+    font-size: 1.4rem;
+    font-style: italic;
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+  .pentad-node .sub {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--ink-faint);
+    margin-top: 0.3rem;
+    text-align: center;
+    max-width: 80px;
+    line-height: 1.3;
+    min-height: 2.2em;
+  }
+  .pentad-node:hover .symbol { color: var(--amber); }
+  .pentad-arrow {
+    font-size: 1rem;
+    color: var(--ink-faint);
+    margin: 0 0.15rem;
+    padding-bottom: 1.8rem;
+    flex-shrink: 0;
+  }
+
+  /* ─── Tooltip popup ─── */
+  .popup {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    line-height: 1.5;
+    padding: 0.6rem 0.9rem;
+    width: 190px;
+    z-index: 10;
+    pointer-events: none;
+    border-radius: 2px;
+  }
+  .pentad-node:hover .popup { display: block; }
+
+  /* ─── Phase timeline ─── */
+  .timeline {
+    position: relative;
+    margin: 1.75rem 0;
+  }
+  .timeline-rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1.5rem;
+    height: 0.5px;
+    background: var(--rule);
+  }
+  .timeline-events {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+  }
+  .t-event {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 130px;
+    cursor: default;
+  }
+  .t-event .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ink-faint);
+    border: 2px solid var(--paper);
+    margin-bottom: 0.5rem;
+    flex-shrink: 0;
+  }
+  .t-event.active .dot { background: var(--amber); }
+  .t-event.phase .dot { background: var(--teal); }
+  .t-event .t-label {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--ink-faint);
+    text-align: center;
+    line-height: 1.3;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .t-event.active .t-label { color: var(--amber); }
+  .t-event.phase .t-label { color: var(--teal); }
+
+  /* ─── Jacobian matrix display ─── */
+  .matrix-viz {
+    margin: 1.5rem 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .matrix-labels {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .matrix-row-label {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.05em;
+  }
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+  }
+  .matrix-col-headers {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+    margin-bottom: 4px;
+  }
+  .matrix-col-header {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--ink-muted);
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+  .j-cell {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--paper-warm);
+    border: 0.5px solid var(--rule);
+    text-align: center;
+    line-height: 1.2;
+    padding: 0 4px;
+    color: var(--ink-muted);
+  }
+  .j-cell.high {
+    background: var(--amber-pale);
+    border-color: var(--amber);
+    color: var(--amber);
+    font-weight: 400;
+  }
+  .j-cell.mid {
+    background: var(--paper-warm);
+    border-color: var(--rule);
+    color: var(--ink-muted);
+  }
+  .j-cell.diag {
+    background: var(--paper-warm);
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+  .j-cell:hover { filter: brightness(0.93); }
+  #j-caption {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-top: 0.75rem;
+    min-height: 2.5rem;
+    line-height: 1.5;
+  }
+
+  /* ─── FGT recursion ─── */
+  .fgt-chain {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 1.5rem 0;
+    border-left: 0.5px solid var(--rule);
+    padding-left: 1.25rem;
+  }
+  .fgt-step {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 0.5px solid var(--rule);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .fgt-step:last-child { border-bottom: none; }
+  .fgt-step:hover { color: var(--amber); }
+  .fgt-symbol {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    min-width: 5rem;
+    flex-shrink: 0;
+  }
+  .fgt-step:hover .fgt-symbol { color: var(--amber); }
+  .fgt-desc { font-size: 0.95rem; }
+  .fgt-arrow {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--rule);
+    padding: 0.1rem 0 0.1rem 0;
+  }
+
+  /* ─── Google phase tabs ─── */
+  .phase-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 0;
+    border-bottom: 0.5px solid var(--rule);
+  }
+  .phase-tab {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    color: var(--ink-faint);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .phase-tab.active {
+    color: var(--amber);
+    border-bottom-color: var(--amber);
+  }
+  .phase-tab:hover:not(.active) { color: var(--ink-muted); }
+  .phase-panel {
+    display: none;
+    padding: 1.25rem 0;
+  }
+  .phase-panel.active { display: block; }
+  .phase-entry {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.92rem;
+  }
+  .phase-t {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+    min-width: 4rem;
+    padding-top: 0.15rem;
+    flex-shrink: 0;
+  }
+  .phase-eigen {
+    font-style: italic;
+    color: var(--ink-muted);
+  }
+  .phase-epsilon {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 2px;
+    margin-left: 0.4rem;
+  }
+  .eps-neg { background: var(--amber-pale); color: var(--amber); }
+  .eps-zero { background: var(--paper-warm); color: var(--ink-faint); }
+
+  /* ─── Loss function anatomy ─── */
+  .loss-terms {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem 1rem;
+    margin: 1.25rem 0;
+    font-size: 0.92rem;
+  }
+  .loss-symbol {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--amber);
+    display: flex;
+    align-items: center;
+  }
+  .loss-def { color: var(--ink-muted); line-height: 1.5; }
+  .loss-def em { font-style: italic; color: var(--ink); }
+
+  /* ─── Pull quote ─── */
+  .pullquote {
+    border-left: 3px solid var(--amber);
+    padding: 0.6rem 1.25rem;
+    margin: 2rem 0;
+    font-style: italic;
+    color: var(--ink-muted);
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+  .pullquote em { font-style: normal; color: var(--ink); font-weight: 500; }
+
+  /* ─── Final scalar ─── */
+  .closing {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 0.5px solid var(--rule);
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+    font-family: var(--mono);
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  /* ─── KaTeX override ─── */
+  .katex { font-size: 1em !important; }
+  .katex-display { overflow-x: auto; }
+
+  /* Responsive */
+  @media (max-width: 520px) {
+    body { padding: 3rem 1.25rem 5rem; }
+    h1 { font-size: 1.7rem; }
+    .pentad { gap: 0; }
+    .pentad-node { min-width: 68px; }
+    .matrix-viz { grid-template-columns: 1fr; }
+    .matrix-labels { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ornament">UKUBONA · PENTADIC CAPITAL ALGEBRA · 2026</div>
+
+<h1>The Geometry of Capital:<br>A Pentadic Algebra</h1>
+<p style="font-size:0.9rem; color:var(--ink-faint); font-family:var(--mono); margin-top:0.25rem; margin-bottom:2.5rem;">
+  On Google, Berkshire, Federated Ground Truth, and the Jacobian
+</p>
+
+<hr class="divider">
+
+<!-- ═══ I. The State Vector ═══ -->
+<h2>I. Capital as State Vector</h2>
+
+<p>Wall Street allocates across asset classes. The pentadic framework asks a prior question: <em>what is the state of an institution, and how does each capital form transform it?</em></p>
+
+<p>Let Google's capital state at time <em>t</em> be:</p>
+
+<div class="math-block">
+  $$x_t = \begin{bmatrix} A_t \\ B_t \\ C_t \\ D_t \\ E_t \end{bmatrix} \quad \text{where } \{A, B, C, D, E\} = \text{\{ABS, Bonds, Currencies, Derivatives, Equities\}}$$
+</div>
+
+<p>These are not money. They are Google's <em>dependence</em> upon each capital form — coordinates in institutional space. The recursion is:</p>
+
+<div class="math-block purple">
+  $$x_{t+1} = J_t \, x_t + \Omega_t + \varepsilon_t$$
+</div>
+
+<div class="loss-terms">
+  <span class="loss-symbol">J_t</span>
+  <span class="loss-def">Jacobian — <em>local geometry of adaptation</em>, how each capital form responds to every other</span>
+  <span class="loss-symbol">Ω_t</span>
+  <span class="loss-def">Higher-order interaction terms — <em>irreducible non-linearities</em> (2-way, 3-way… N-way)</span>
+  <span class="loss-symbol">ε_t</span>
+  <span class="loss-def">Federated ground truth error — <em>reality exceeding or missing prediction</em></span>
+</div>
+
+<p>Phase transitions in Google are not primarily changes in <em>x</em>. They are changes in <em>J</em>.</p>
+
+<!-- ═══ II. The Prior ═══ -->
+<hr class="divider">
+<h2>II. The Prior L₀</h2>
+
+<p>The full loss is not merely the sum of asset-class components. The decomposition begins with an institutional prior:</p>
+
+<div class="math-block">
+  $$L = L_0 + \sum_i w_i A_i \, L_0$$
+</div>
+
+<p>Wall Street calls L₀ "quality." Mathematically it is the Bayesian prior over future loss — the accumulated institutional state <em>before</em> observing current market conditions:</p>
+
+<div class="math-block teal">
+  $$L_0 = \begin{bmatrix} \text{trust} \\ \text{attention} \\ \text{legitimacy} \\ \text{competence} \\ \text{memory} \end{bmatrix}$$
+</div>
+
+<p>For Google: 25 years of search dominance, advertiser trust, developer ecosystem, Android, YouTube, organizational memory, regulatory scars survived, accumulated data. These are not cashflows. They are <em>priors</em>.</p>
+
+<p>Asset classes then become <em>operators</em> — transformations acting on L₀. The Berkshire question becomes not "will AI increase earnings?" but:</p>
+
+<div class="pullquote">
+  <em>Does the AI buildout strengthen or distort the dominant eigenmode represented by L₀?</em> If yes — fund it.
+</div>
+
+<!-- ═══ III. The Jacobian ═══ -->
+<hr class="divider">
+<h2>III. What a Jacobian Is</h2>
+
+<p>A scalar function has one derivative. A system of interacting variables has a <em>matrix</em> of derivatives — the Jacobian:</p>
+
+<div class="math-block">
+  $$J = \frac{\partial F}{\partial x} = \begin{bmatrix} \frac{\partial A'}{\partial A} & \frac{\partial A'}{\partial B} & \cdots \\ \frac{\partial B'}{\partial A} & \frac{\partial B'}{\partial B} & \cdots \\ \vdots & \vdots & \ddots \end{bmatrix}$$
+</div>
+
+<p>Hover any cell below to read what that sensitivity asks:</p>
+
+<!-- Jacobian matrix interactive -->
+<div class="matrix-viz">
+  <div class="matrix-labels">
+    <div style="height:28px"></div>
+    <div class="matrix-row-label">A (ABS)</div>
+    <div class="matrix-row-label">B (Bonds)</div>
+    <div class="matrix-row-label">C (FX)</div>
+    <div class="matrix-row-label">D (Deriv.)</div>
+    <div class="matrix-row-label">E (Equity)</div>
+  </div>
+  <div>
+    <div class="matrix-col-headers">
+      <div class="matrix-col-header">A</div>
+      <div class="matrix-col-header">B</div>
+      <div class="matrix-col-header">C</div>
+      <div class="matrix-col-header">D</div>
+      <div class="matrix-col-header">E</div>
+    </div>
+    <div class="matrix-grid" id="jMatrix"></div>
+    <div id="j-caption">→ hover a cell to read its economic question</div>
+  </div>
+</div>
+
+<!-- ═══ IV. FGT Recursion ═══ -->
+<hr class="divider">
+<h2>IV. Federated Ground Truth</h2>
+
+<p>The organism is recursive. Truth is not given — it is aggregated across observers, institutions, regulators, sensors:</p>
+
+<div class="math-block coral">
+  $$\text{FGT}_t = \sum_j \alpha_j \, y_j \quad \Rightarrow \quad \varepsilon_{\text{FGT}} = y_t^{\text{pred}} - \text{FGT}_t$$
+</div>
+
+<div class="fgt-chain">
+  <div class="fgt-step" onclick="this.style.color='var(--amber)'">
+    <span class="fgt-symbol">θ_t</span>
+    <span class="fgt-desc">Yesterday's prediction — Google's CFO model, Dec 2024</span>
+  </div>
+  <div class="fgt-arrow">↓</div>
+  <div class="fgt-step">
+    <span class="fgt-symbol">FGT_t</span>
+    <span class="fgt-desc">Today's reality — enterprise AI demand, India signals, sovereign demand</span>
+  </div>
+  <div class="fgt-arrow">↓</div>
+  <div class="fgt-step">
+    <span class="fgt-symbol">ε_FGT &lt; 0</span>
+    <span class="fgt-desc">Reality exceeded prediction — demand far outpaced CFO estimates</span>
+  </div>
+  <div class="fgt-arrow">↓</div>
+  <div class="fgt-step">
+    <span class="fgt-symbol">ΔJ &gt; 0</span>
+    <span class="fgt-desc">Geometry updates — not just weights, but <em>how the system responds to reality</em></span>
+  </div>
+  <div class="fgt-arrow">↓</div>
+  <div class="fgt-step">
+    <span class="fgt-symbol">θ_{t+1}</span>
+    <span class="fgt-desc">Tomorrow's prediction — ≈$80B capex raise, double prior guidance</span>
+  </div>
+</div>
+
+<p style="margin-top:1rem;">A neuron changes its <em>weights</em>. An institution changes its <em>priors</em>. Google's capex decision is a prior update — a change in belief about the future abundance of AI demand. The $80B raise is not the prediction. It is the weight update.</p>
+
+<!-- ═══ V. Google Phase Transitions ═══ -->
+<hr class="divider">
+<h2>V. Google's Phase Transitions</h2>
+
+<p>The dominant eigenvector of J rotates as the Jacobian evolves. Select a horizon:</p>
+
+<div class="phase-tabs">
+  <div class="phase-tab active" onclick="showPhase('p30')">30 years</div>
+  <div class="phase-tab" onclick="showPhase('p3y')">3 years</div>
+  <div class="phase-tab" onclick="showPhase('p3m')">3 months</div>
+</div>
+
+<div class="phase-panel active" id="p30">
+  <div class="phase-entry"><span class="phase-t">~1998</span><span>Search as product. Dominant eigenvector: <span class="phase-eigen">Equity / attention capture</span></span></div>
+  <div class="phase-entry"><span class="phase-t">~2006</span><span>YouTube + Android. Eigenvector rotates: <span class="phase-eigen">Platform / distribution</span></span></div>
+  <div class="phase-entry"><span class="phase-t">~2015</span><span>Cloud emergence. Internal cash flows become capital source. <span class="phase-eigen">Eigenmode: infrastructure</span></span></div>
+  <div class="phase-entry"><span class="phase-t">~2020</span><span>AI as feature. Jacobian stable. <span class="phase-eigen">ε_FGT ≈ 0</span></span></div>
+  <div class="phase-entry"><span class="phase-t">2026</span><span>AI as constraint. Compute scarcity becomes the bottleneck. <span class="phase-eigen">Eigenmode: allocator of trajectories</span> <span class="phase-epsilon eps-neg">ε_FGT ≪ 0</span></span></div>
+</div>
+
+<div class="phase-panel" id="p3y">
+  <div class="phase-entry"><span class="phase-t">2023</span><span>AI perceived as <em>feature</em>. CEO implicitly signals: <span class="phase-epsilon eps-zero">ε ≈ 0</span></span></div>
+  <div class="phase-entry"><span class="phase-t">2024 Q1</span><span>AI perceived as <em>platform</em>. Enterprise adoption signals arrive.</span></div>
+  <div class="phase-entry"><span class="phase-t">2024 Q4</span><span>AI perceived as <em>infrastructure</em>. Gemini demand exceeds internal models.</span></div>
+  <div class="phase-entry"><span class="phase-t">2025</span><span>AI perceived as <em>constraint</em>. Compute scarcity enters the loss function. <span class="phase-epsilon eps-neg">ε_FGT ≪ 0</span></span></div>
+</div>
+
+<div class="phase-panel" id="p3m">
+  <div class="phase-entry"><span class="phase-t">Dec 2024</span><span>CEO: AI investment is measured, bubble risk is real. Jacobian stable. <span class="phase-epsilon eps-zero">ε ≈ 0</span></span></div>
+  <div class="phase-entry"><span class="phase-t">Jan–Feb</span><span>India visit. Enterprise demand observed. Sovereign AI demand. Developer demand.</span></div>
+  <div class="phase-entry"><span class="phase-t">Mar–Apr</span><span>Capex guidance nearly doubled. <em>Not a normal weight update — the geometry changed.</em> <span class="phase-epsilon eps-neg">ΔJ ≫ 0</span></span></div>
+  <div class="phase-entry"><span class="phase-t">May 2025</span><span>Berkshire $10B placement. Not buying earnings. <em>Buying participation in the compression function.</em></span></div>
+</div>
+
+<!-- ═══ VI. Updated Loss Function ═══ -->
+<hr class="divider">
+<h2>VI. The Updated Loss Function</h2>
+
+<p>The 2008–09 pentad treated capital as portfolio optimization. The 2026 framing requires two new terms:</p>
+
+<div class="math-block">
+  $$\mathcal{L}_t = \alpha \sigma^2 + \beta \lambda + \chi \varepsilon + \delta C^{-1} + \Omega$$
+</div>
+
+<div class="loss-terms">
+  <span class="loss-symbol">σ²</span>
+  <span class="loss-def"><em>Uncertainty</em> — variance of the state vector</span>
+  <span class="loss-symbol">λ</span>
+  <span class="loss-def"><em>Leverage</em> — amplification of fragility</span>
+  <span class="loss-symbol">ε</span>
+  <span class="loss-def"><em>Forecast error</em> — deviation from federated ground truth</span>
+  <span class="loss-symbol">C⁻¹</span>
+  <span class="loss-def"><em>Compute scarcity</em> — the new bottleneck. Alphabet's raise is fundamentally an attempt to reduce C⁻¹</span>
+  <span class="loss-symbol">Ω</span>
+  <span class="loss-def"><em>Sovereignty penalty / eigenmode preservation</em> — "Did we remain ourselves after optimization?" This is the CCO layer</span>
+</div>
+
+<!-- ═══ VII. The Pentad Evolves ═══ -->
+<hr class="divider">
+<h2>VII. The Pentad (Hover to Expand)</h2>
+
+<p>The capital chain is a recurrent dynamical system, not a historical sequence. Every node is simultaneously cause and effect. The recursion is eternal:</p>
+<div style="font-family:var(--mono); font-size:0.8rem; color:var(--ink-muted); margin-bottom:1rem;">t−1 → t → t+1 → ⋯ → t+n</div>
+
+<div class="pentad" id="pentadDisplay"></div>
+
+<p>Capital has ceased being the objective function. It is now the mechanism by which information acquires physical form. The Berkshire–Alphabet transaction is therefore not principally a financial event — it is a civilizational statement: <em>compute scarcity is the new bottleneck, and capital flows toward whoever most effectively converts information into compute and compute into durable eigenmodes.</em></p>
+
+<!-- ═══ VIII. Clinical Isomorphism ═══ -->
+<hr class="divider">
+<h2>VIII. The Clinical Digital Twin Isomorphism</h2>
+
+<p>The organism is fractal. The same algebra governs capital markets and clinical state:</p>
+
+<div class="math-block teal">
+  $$\log(x)_{\text{nonself}} = \beta_0[\text{Structural}] + \beta_1[\text{Visceral}] + \beta_2[\text{Vasc-Struct}] + \beta_3[\text{Vasc-Funct}] + \Omega$$
+</div>
+
+<p>Here x is not a scalar outcome — it is the compressed manifold of the organism at time t. The Jacobian of this system:</p>
+
+<div class="math-block purple">
+  $$J_F(x_t) = \frac{\partial F}{\partial x} \quad \Rightarrow \quad \text{eigenvectors give: stability, fragility, tipping points, dominant modes}$$
+</div>
+
+<p>A neuron, an organism, a corporation, a ministry, a nation — each can be represented as a state vector x_t, a transition map F, a Jacobian J_F, and a dominant eigenmode. The scale changes; the mathematics doesn't.</p>
+
+<div class="pullquote">
+  The fractal is not the object. <em>The fractal is the recurrence of the same update geometry across scales.</em>
+</div>
+
+<div class="closing">
+  θ_t → y_t^pred → FGT_t → ε_FGT → Δθ → θ_{t+1}<br>
+  <br>
+  Scalar · Eigenmode · Vector · Matrix · Tensor<br>
+  <br>
+  ukubona &nbsp;·&nbsp; 2026
+</div>
+
+<script>
+// ─── Render KaTeX ───
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: "$$", right: "$$", display: true},
+      {left: "$", right: "$", display: false}
+    ],
+    throwOnError: false
+  });
+
+  // ─── Pentad ───
+  const nodes = [
+    { label: "Information",  symbol: "I",  sub: "Signal generation", tip: "AI demand signal arrives first. Information funds capital as much as capital funds information." },
+    { label: "Capital",      symbol: "K",  sub: "Compression mechanism", tip: "Capital selects which futures receive energy. It is the Matrix layer — not the objective function." },
+    { label: "Compute",      symbol: "C",  sub: "C⁻¹ scarcity term", tip: "Compute scarcity is the new bottleneck. Alphabet's $80B raise is fundamentally an attempt to reduce C⁻¹." },
+    { label: "Eigenmode",    symbol: "E",  sub: "Durable institution", tip: "The dominant left-eigenvector of J. For Google: Search · Distribution · Attention · Information routing." },
+    { label: "Sovereignty",  symbol: "S",  sub: "Scalar decision", tip: "Ω — the sovereignty penalty. Did we remain ourselves after optimization? The CCO layer." },
+  ];
+  const pentad = document.getElementById('pentadDisplay');
+  nodes.forEach((n, i) => {
+    const node = document.createElement('div');
+    node.className = 'pentad-node';
+    node.innerHTML = `
+      <div class="label">${n.label}</div>
+      <div class="symbol">${n.symbol}</div>
+      <div class="sub">${n.sub}</div>
+      <div class="popup">${n.tip}</div>
+    `;
+    pentad.appendChild(node);
+    if (i < nodes.length - 1) {
+      const arr = document.createElement('div');
+      arr.className = 'pentad-arrow';
+      arr.textContent = '→';
+      pentad.appendChild(arr);
+    }
+  });
+
+  // ─── Jacobian matrix ───
+  const axes = ['A', 'B', 'C', 'D', 'E'];
+  const names = ['ABS', 'Bonds', 'FX', 'Deriv.', 'Equity'];
+  const questions = [
+    ["ABS self-reinforcement", "If ABS market seizes, how do bonds react?", "If ABS distress emerges, does FX pressure follow?", "If ABS dislocation occurs, do derivative books blow up?", "If ABS collapses, does equity access tighten?"],
+    ["If bonds are issued, does ABS capacity change?", "Debt self-sensitivity", "If yields shift, how does FX respond?", "If bond duration extends, how do rate derivatives hedge?", "If Google issues bonds, how does future equity value change?"],
+    ["FX volatility feeding ABS spreads", "If dollar strengthens, how does bond demand shift?", "FX self-dynamics", "Currency moves feeding derivative positions", "If FX moves against Google's revenue, how does equity respond?"],
+    ["Derivatives restructuring ABS exposure", "Rate derivatives affecting bond cost", "Derivatives pricing FX carry", "Derivative self-sensitivity", "If equity hedges are lifted, how does equity itself move?"],
+    ["If equity surges, does ABS appetite return?", "If equity issuance happens, does bond demand shift?", "If equity rises, does FX carry trade respond?", "If equity rallies, how do options unwind?", "Equity self-sensitivity — core eigenmode"],
+  ];
+  // intensity: 2=high (amber), 1=mid, 0=diag
+  const intensity = [
+    [0,1,0,2,1],
+    [1,0,1,2,2],
+    [0,1,0,1,1],
+    [1,1,1,0,2],
+    [1,1,1,2,0],
+  ];
+  const grid = document.getElementById('jMatrix');
+  const caption = document.getElementById('j-caption');
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const cell = document.createElement('div');
+      const lvl = intensity[r][c];
+      cell.className = 'j-cell ' + (lvl === 2 ? 'high' : lvl === 0 ? 'diag' : 'mid');
+      cell.textContent = `∂${axes[r]}'/∂${axes[c]}`;
+      cell.title = questions[r][c];
+      cell.addEventListener('mouseenter', () => {
+        caption.textContent = `∂${names[r]}' / ∂${names[c]} — ${questions[r][c]}`;
+      });
+      cell.addEventListener('mouseleave', () => {
+        caption.textContent = '→ hover a cell to read its economic question';
+      });
+      grid.appendChild(cell);
+    }
+  }
+});
+
+// ─── Phase tabs ───
+function showPhase(id) {
+  document.querySelectorAll('.phase-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.phase-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
